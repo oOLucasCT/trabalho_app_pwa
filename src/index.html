@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+
+    
+    <style>
+        /* Reset e base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4a4a4a;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        span {
+            font-size: 18px;
+            color: green;
+            margin-left: 10px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Estilo dos botões */
+        button {
+            padding: 10px 20px;
+            margin: 10px 5px 0;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:first-of-type {
+            background-color: #28a745;
+            color: white;
+        }
+
+        button:nth-of-type(2) {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                font-size: 16px;
+            }
+            #container{
+                width: 100%;
+            }
+
+            li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            button {
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📝 Lista de Tarefas</h1>
+    
+    <div class="container">
+        <!-- Lista de tarefas -->
+        <ul id="lista-tarefas">
+            <li> 
+                <input type="checkbox" id="check1" onclick="mostrar('check1', 'lugar2')">
+                acordar <span id="status1"></span>
+            </li>
+            <li>
+                <input type="checkbox" id="check2" onclick="mostrar('check2', 'lugar3')">
+                estudar <span id="status2"></span>
+            </li>
+            <li>
+                <input type="checkbox" id="check3" onclick="mostrar('check3', 'lugar4')">
+                trabalhar <span id="status3"></span>
+            </li>
+            <li>
+                <input type="checkbox" id="check4" onclick="mostrar('check4', 'lugar5')">
+                dormir <span id="status4"></span>
+            </li>
+        </ul>
+
+        <!-- Área para botões -->
+        <div id="novatarefa"></div>
+    </div>
+
+    <script>
+        /**
+         * Exibe ou remove o emoji de "feito" ao lado da tarefa após um pequeno atraso
+         */
+        async function mostrar(checkboxId) {
+            const checkbox = document.getElementById(checkboxId);
+            const statusElement = document.getElementById("status" + checkboxId.slice(5));
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 400));
+
+                if (checkbox.checked) {
+                    statusElement.innerHTML = "✅";
+                } else {
+                    statusElement.innerHTML = "";
+                }
+            } catch (erro) {
+                console.log("Erro:", erro.message);
+            }
+        }
+
+        /**
+         * Adiciona uma nova tarefa digitada pelo usuário
+         */
+        function adicionarTarefa() {
+            const novaTarefa = prompt("Digite a nova tarefa:");
+            if (novaTarefa) {
+                const lista = document.getElementById("lista-tarefas");
+                const novoItem = document.createElement("li");
+                const novoId = "check" + (document.querySelectorAll("input[type='checkbox']").length + 1);
+                const novoLugar = "lugar" + novoId.slice(5);
+
+                novoItem.innerHTML = `
+                    <input type="checkbox" id="${novoId}" onclick="mostrar('${novoId}', '${novoLugar}')">
+                    ${novaTarefa} <span id="status${novoId.slice(5)}"></span>
+                `;
+                lista.appendChild(novoItem);
+            }
+        }
+
+        /**
+         * Remove a última tarefa da lista
+         */
+        function removerTarefa() {
+            const tarefas = document.querySelectorAll("#lista-tarefas li");
+            if (tarefas.length > 0) {
+                tarefas[tarefas.length - 1].remove();
+            } else {
+                alert("Não há mais tarefas para remover.");
+            }
+        }
+
+        // Criação e inserção dos botões na página
+        const botaoAdicionar = document.createElement("button");
+        botaoAdicionar.textContent = "➕ Adicionar Tarefa";
+        botaoAdicionar.onclick = adicionarTarefa;
+
+        const botaoRemover = document.createElement("button");
+        botaoRemover.textContent = "🗑️ Remover Última Tarefa";
+        botaoRemover.onclick = removerTarefa;
+
+        document.getElementById("novatarefa").appendChild(botaoAdicionar);
+        document.getElementById("novatarefa").appendChild(botaoRemover);
+    </script>
+
+</body>
+</html>
